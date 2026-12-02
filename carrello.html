@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrello KICKWEAR</title>
+<style>
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #f4f6f8;
+  padding: 20px;
+  color: #222;
+}
+.box {
+  max-width: 700px;
+  margin: auto;
+  padding: 25px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px #00000012;
+}
+h1 { color: #d32f2f; }
+.prodotto {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid #eee;
+}
+.info { flex: 1; }
+.info p { color: #777; font-size: 13px; }
+.quantita {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.quantita button {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: #222;
+  color: white;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.rimuovi {
+  border: none;
+  background: transparent;
+  color: #d32f2f;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.totale {
+  font-size: 21px;
+  text-align: right;
+  font-weight: bold;
+  margin-top: 22px;
+}
+button, .link {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  background: #111;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+button:hover, .link:hover { background: #d32f2f; }
+.checkout { background: #2e7d32; }
+.vuoto { text-align: center; padding: 35px 5px; }
+</style>
+</head>
+<body>
+
+<div class="box">
+  <h1>🛒 Il tuo carrello KICKWEAR</h1>
+  <p>Controlla i tuoi prodotti prima di procedere.</p>
+
+  <div id="lista"></div>
+
+  <div id="riepilogo">
+    <div class="totale">
+      Totale: <span id="totale">0,00</span> €
+    </div>
+
+    <a class="link checkout" href="checkout.html">
+      PROCEDI ALL'ORDINE →
+    </a>
+  </div>
+
+  <a class="link" href="negozio.html">
+    CONTINUA GLI ACQUISTI
+  </a>
+</div>
+
+<script>
+const KEY = "kickwear_cart_v2";
+
+function leggi() {
+  try {
+    return JSON.parse(localStorage.getItem(KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function salva(cart) {
+  localStorage.setItem(KEY, JSON.stringify(cart));
+}
+
+function euro(n) {
+  return n.toFixed(2).replace(".", ",");
+}
+
+function render() {
+  const cart = leggi();
+  const lista = document.getElementById("lista");
+
+  if (cart.length === 0) {
+    lista.innerHTML = `
+      <div class="vuoto">
+        <h2>Il carrello è vuoto!</h2>
+        <p>Aggiungi qualche prodotto dal nostro shop.</p>
+      </div>
+    `;
+    document.getElementById("riepilogo").style.display = "none";
+    return;
+  }
+
+  document.getElementById("riepilogo").style.display = "block";
+
+  lista.innerHTML = cart.map((p, i) => `
+    <div class="prodotto">
+      <div class="info">
+        <strong>${sicuro(p.nome)}</strong>
+        <p>Taglia: ${sicuro(p.taglia)}</p>
+        <p>${p.personalizzazione
+          ? "Personalizzazione: " + sicuro(p.personalizzazione)
+          : "Nessuna personalizzazione"}</p>
+        <strong>${euro(p.prezzo)} €</strong>
+
+        <div class="quantita">
+          <button onclick="modifica(${i},-1)">−</button>
+          <span>${p.quantita}</span>
+          <button onclick="modifica(${i},1)">+</button>
+        </div>
+
+        <button class="rimuovi" onclick="rimuovi(${i})">
+          Rimuovi prodotto
+        </button>
+      </div>
+
+      <strong>${euro(p.prezzo * p.quantita)} €</strong>
+    </div>
+  `).join("");
+
+  const totale = cart.reduce(
+    (somma,p) => somma + p.prezzo * p.quantita, 0
+  );
+
+  document.getElementById("totale").textContent = euro(totale);
+}
+
+function sicuro(testo) {
+  return String(testo).replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
+}
+
+function modifica(i, valore) {
+  const cart = leggi();
+  if (!cart[i]) return;
+
+  cart[i].quantita += valore;
+
+  if (cart[i].quantita <= 0) {
+    cart.splice(i,1);
+  }
+
+  salva(cart);
+  render();
+}
+
+function rimuovi(i) {
+  const cart = leggi();
+  cart.splice(i,1);
+  salva(cart);
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>

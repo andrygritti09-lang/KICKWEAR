@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KICKWEAR - Shop</title>
+<style>
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #f4f6f8;
+  color: #222;
+  padding: 20px;
+}
+.box {
+  max-width: 600px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px #00000012;
+}
+h2 { color: #d32f2f; }
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+  font-size: 14px;
+}
+select, input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+button, .link-button {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin-top: 16px;
+  border: none;
+  border-radius: 6px;
+  background: #111;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+button:hover, .link-button:hover { background: #d32f2f; }
+.add { background: #2e7d32; }
+#message {
+  display: none;
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 12px;
+  border-radius: 6px;
+  margin-top: 15px;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+
+<div class="box">
+  <h2>⚽ KICKWEAR - SHOP THE PASSION</h2>
+  <p>Scegli il tuo prodotto e aggiungilo al carrello.</p>
+
+  <label>Prodotto:</label>
+  <select id="prodotto">
+    <option value="maglia-home">Maglia Ufficiale Home 2026 - 89€</option>
+    <option value="maglia-away">Maglia Away Edizione Limitata - 95€</option>
+    <option value="scarpa-speed">Scarpe da Calcio Speed Pro FG - 140€</option>
+    <option value="scarpa-control">Scarpe da Calcio Control AG - 120€</option>
+  </select>
+
+  <label>Taglia / Numero:</label>
+  <select id="taglia"></select>
+
+  <label>Personalizzazione Nome e Numero (opzionale):</label>
+  <input id="custom" maxlength="30" placeholder="Es. ROSSI 10">
+
+  <button class="add" onclick="aggiungi()">
+    + AGGIUNGI AL CARRELLO
+  </button>
+
+  <div id="message"></div>
+
+  <a class="link-button" href="carrello.html" target="_blank">
+    🛒 VAI AL CARRELLO (<span id="count">0</span>)
+  </a>
+</div>
+
+<script>
+const KEY = "kickwear_cart_v2";
+
+const prodotti = {
+  "maglia-home": {
+    nome: "Maglia Ufficiale Home 2026",
+    prezzo: 89,
+    tipo: "maglia"
+  },
+  "maglia-away": {
+    nome: "Maglia Away Edizione Limitata",
+    prezzo: 95,
+    tipo: "maglia"
+  },
+  "scarpa-speed": {
+    nome: "Scarpe da Calcio Speed Pro FG",
+    prezzo: 140,
+    tipo: "scarpa"
+  },
+  "scarpa-control": {
+    nome: "Scarpe da Calcio Control AG",
+    prezzo: 120,
+    tipo: "scarpa"
+  }
+};
+
+function leggiCarrello() {
+  try {
+    return JSON.parse(localStorage.getItem(KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function aggiornaContatore() {
+  const quantita = leggiCarrello().reduce(
+    (somma, p) => somma + p.quantita, 0
+  );
+  document.getElementById("count").textContent = quantita;
+}
+
+function aggiornaTaglie() {
+  const prodotto = prodotti[
+    document.getElementById("prodotto").value
+  ];
+
+  const taglie = prodotto.tipo === "maglia"
+    ? ["S", "M", "L", "XL"]
+    : ["41", "42", "43", "44"];
+
+  document.getElementById("taglia").innerHTML =
+    taglie.map(t => `<option value="${t}">${t}</option>`).join("");
+}
+
+document.getElementById("prodotto").addEventListener(
+  "change", aggiornaTaglie
+);
+
+function aggiungi() {
+  const id = document.getElementById("prodotto").value;
+  const prodotto = prodotti[id];
+  const taglia = document.getElementById("taglia").value;
+  const personalizzazione =
+    document.getElementById("custom").value.trim();
+
+  const cart = leggiCarrello();
+
+  const esistente = cart.find(p =>
+    p.id === id &&
+    p.taglia === taglia &&
+    p.personalizzazione === personalizzazione
+  );
+
+  if (esistente) {
+    esistente.quantita++;
+  } else {
+    cart.push({
+      id: id,
+      nome: prodotto.nome,
+      prezzo: prodotto.prezzo,
+      taglia: taglia,
+      personalizzazione: personalizzazione,
+      quantita: 1
+    });
+  }
+
+  localStorage.setItem(KEY, JSON.stringify(cart));
+
+  const message = document.getElementById("message");
+  message.style.display = "block";
+  message.textContent = "✓ " + prodotto.nome +
+    " aggiunto correttamente al carrello!";
+
+  document.getElementById("custom").value = "";
+  aggiornaContatore();
+}
+
+aggiornaTaglie();
+aggiornaContatore();
+</script>
+
+</body>
+</html>

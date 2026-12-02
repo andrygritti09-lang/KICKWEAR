@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout KICKWEAR</title>
+<style>
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #f4f6f8;
+  padding: 20px;
+  color: #222;
+}
+.box {
+  max-width: 600px;
+  margin: auto;
+  padding: 25px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px #00000012;
+}
+h1 { color: #d32f2f; }
+label {
+  display: block;
+  margin-top: 16px;
+  font-weight: bold;
+}
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 7px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+.riepilogo {
+  background: #f5f5f5;
+  padding: 15px;
+  margin-top: 20px;
+  border-radius: 7px;
+}
+button, .link {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin-top: 18px;
+  background: #2e7d32;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  box-sizing: border-box;
+}
+.link { background: #111; }
+button:hover { background: #1b5e20; }
+#success {
+  display: none;
+  text-align: center;
+  padding: 25px 10px;
+}
+#success h2 { color: #2e7d32; }
+small { color: #777; line-height: 1.5; display: block; }
+</style>
+</head>
+<body>
+
+<div class="box">
+  <div id="formArea">
+    <h1>🏁 Completa il tuo ordine</h1>
+    <p>Ultimo passaggio per il tuo ordine KICKWEAR!</p>
+
+    <div class="riepilogo">
+      <h3>Riepilogo prodotti</h3>
+      <div id="prodotti"></div>
+      <hr>
+      <strong>Totale: <span id="totale">0,00</span> €</strong>
+    </div>
+
+    <form id="ordineForm">
+      <label>Nome e cognome</label>
+      <input id="cliente" required maxlength="80"
+             placeholder="Mario Rossi">
+
+      <label>Email</label>
+      <input id="email" type="email" required
+             placeholder="nome@email.it">
+
+      <label>Metodo di pagamento (simulazione)</label>
+      <select id="pagamento">
+        <option>Carta di credito (simulata)</option>
+        <option>Pagamento alla consegna (simulato)</option>
+        <option>Bonifico bancario (simulato)</option>
+      </select>
+
+      <button type="submit">CONFERMA ORDINE</button>
+    </form>
+
+    <small>
+      Questo è un progetto dimostrativo. Non inserire dati di carte
+      di pagamento. Nessun pagamento reale viene effettuato.
+    </small>
+
+    <a href="carrello.html" class="link">
+      TORNA AL CARRELLO
+    </a>
+  </div>
+
+  <div id="success">
+    <h2>✓ ORDINE CONFERMATO!</h2>
+    <p>Grazie per aver scelto KICKWEAR!</p>
+    <p id="numeroOrdine"></p>
+    <p id="clienteFinale"></p>
+    <p id="totaleFinale"></p>
+    <p><small>Conferma dimostrativa: nessun pagamento
+    è stato effettuato e nessun ordine è stato inviato.</small></p>
+    <a href="negozio.html" class="link">TORNA ALLO SHOP</a>
+  </div>
+</div>
+
+<script>
+const KEY = "kickwear_cart_v2";
+
+function leggi() {
+  try {
+    return JSON.parse(localStorage.getItem(KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function euro(n) {
+  return n.toFixed(2).replace(".", ",");
+}
+
+const cart = leggi();
+const totale = cart.reduce(
+  (s,p) => s + p.prezzo * p.quantita, 0
+);
+
+const prodotti = document.getElementById("prodotti");
+
+if (!cart.length) {
+  document.getElementById("formArea").innerHTML = `
+    <h1>Il carrello è vuoto</h1>
+    <p>Aggiungi prima qualche prodotto.</p>
+    <a href="negozio.html" class="link">TORNA ALLO SHOP</a>
+  `;
+} else {
+  prodotti.innerHTML = cart.map(p => `
+    <p>${p.nome} (${p.taglia}) × ${p.quantita}
+    — ${euro(p.prezzo * p.quantita)} €</p>
+  `).join("");
+
+  document.getElementById("totale").textContent = euro(totale);
+}
+
+document.getElementById("ordineForm").addEventListener(
+  "submit", function(event) {
+    event.preventDefault();
+
+    if (!leggi().length) return;
+
+    const cliente = document.getElementById("cliente").value.trim();
+    const email = document.getElementById("email").value.trim();
+
+    if (!cliente || !email) return;
+
+    const numero = "KW-" + Date.now().toString().slice(-8);
+
+    document.getElementById("formArea").style.display = "none";
+    document.getElementById("success").style.display = "block";
+
+    document.getElementById("numeroOrdine").textContent =
+      "Numero ordine: " + numero;
+
+    document.getElementById("clienteFinale").textContent =
+      "Intestatario: " + cliente;
+
+    document.getElementById("totaleFinale").textContent =
+      "Totale simulato: " + euro(totale) + " €";
+
+    localStorage.removeItem(KEY);
+  }
+);
+</script>
+
+</body>
+</html>
